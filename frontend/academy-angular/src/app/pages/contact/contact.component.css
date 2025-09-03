@@ -1,0 +1,13 @@
+.contact .container{max-width:800px;width:95%;margin:0 auto;padding:20px 0}
+.contact h1{margin:8px 0 8px}
+.contact .intro{color:#4b5563;margin-bottom:16px}
+.form{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.row{display:flex;flex-direction:column;gap:6px}
+input,textarea{border:1px solid #e5eaf0;border-radius:8px;padding:10px;font-family:inherit}
+.btn{background:#0d6efd;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;width:140px}
+.btn[disabled]{opacity:.7;cursor:not-allowed}
+.alert{padding:10px;border-radius:8px;border:1px solid}
+.alert.success{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.alert.error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.info{margin-top:20px;border-top:1px solid #e5eaf0;padding-top:12px}
+.info ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}

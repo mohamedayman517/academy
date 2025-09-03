@@ -1,0 +1,17 @@
+:host{display:block}
+
+.projects-page{padding:34px 0 80px}
+.container{max-width:1400px;width:98%;margin-inline:auto}
+
+.page-header{text-align:center;margin-bottom:18px}
+.page-header .title{margin:0 0 6px;font-size:32px;color:#0f1720}
+.page-header .subtitle{margin:0;color:#5b6773}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.project-card{position:relative;border:1px solid rgba(0,0,0,.08);border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.06);padding:22px}
+.badge{position:absolute;top:12px;left:12px;background:#eef5ff;color:#0d6efd;border:1px solid #cfe2ff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.body{display:flex;flex-direction:column;gap:10px}
+.card-title{margin:0;font-size:18px;color:#0f1720}
+.card-desc{margin:0;color:#5b6773}
+.ghost{align-self:flex-start;padding:10px 14px;border-radius:12px;border:1px solid #b6c2cf;background:#fff;color:#0d6efd;font-weight:700;cursor:pointer}
+.ghost:hover{background:#f3f7ff}

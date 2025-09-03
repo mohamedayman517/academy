@@ -1,0 +1,10 @@
+.careers .container{max-width:1200px;width:95%;margin:0 auto;padding:20px 0}
+.careers h1{margin:8px 0 8px}
+.careers .intro{color:#4b5563;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{border:1px solid #e5eaf0;border-radius:12px;padding:14px;background:#fff}
+.card h3{margin:6px 0}
+.card .muted{color:#6b7280;margin-bottom:8px}
+.btn{background:#0d6efd;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover{background:#0b5ed7}
+.note{margin-top:16px;color:#6b7280}

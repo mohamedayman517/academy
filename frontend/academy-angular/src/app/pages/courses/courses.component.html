@@ -1,0 +1,66 @@
+<section class="courses-page" dir="rtl">
+  <!-- Toolbar: search + view toggle -->
+  <div class="toolbar container">
+    <div class="search-box">
+      <input type="text" [(ngModel)]="query" placeholder="ابحث عن الدورات والبرامج..." aria-label="بحث"/>
+      <button class="search-btn" type="button">بحث</button>
+    </div>
+    <div class="view-toggle" role="group" aria-label="تبديل العرض">
+      <button [class.active]="view==='grid'" (click)="view='grid'" aria-label="شبكة">
+        <!-- grid icon -->
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>
+      </button>
+      <button [class.active]="view==='list'" (click)="view='list'" aria-label="قائمة">
+        <!-- list icon -->
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Categories Chips -->
+  <div class="chips container">
+    <button
+      *ngFor="let cat of categories"
+      class="chip"
+      [class.active]="selectedCategory===cat"
+      (click)="selectedCategory=cat"
+    >{{ cat }}</button>
+  </div>
+
+  <div *ngIf="loading" class="container loading">جاري التحميل...</div>
+  <div *ngIf="error" class="container error">{{ error }}</div>
+
+  <!-- Cards Grid -->
+  <div class="cards container" [class.list]="view==='list'" *ngIf="!loading && !error">
+    <article class="course-card" *ngFor="let c of filteredCourses">
+      <div class="badge" [attr.data-level]="c.level">{{ c.level }}</div>
+      <div class="card-media">
+        <img [src]="getCourseImage(c)" alt="{{ c.title }}" loading="lazy"/>
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3 class="title">{{ c.title }}</h3>
+        <p class="desc">{{ c.description }}</p>
+        <div class="meta">
+          <span class="item">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 7v6l4 2"/></svg>
+            {{ c.durationWeeks }} أسابيع
+          </span>
+          <span class="dot"></span>
+          <span class="item">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M16 11c1.7 0 3-1.8 3-4s-1.3-4-3-4-3 1.8-3 4 1.3 4 3 4zm-8 0c1.7 0 3-1.8 3-4S9.7 3 8 3 5 4.8 5 7s1.3 4 3 4zm0 2c-2.8 0-5 2.2-5 5v1h10v-1c0-2.8-2.2-5-5-5z"/></svg>
+            {{ c.students | number }} طالب
+          </span>
+          <span class="dot"></span>
+          <span class="item">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 17.3 5.5 3.2-1.4-6.1 4.7-4.1-6.2-.5L12 4l-2.6 5.8-6.2.5 4.7 4.1-1.4 6.1z"/></svg>
+            {{ c.rating }}
+          </span>
+        </div>
+        <button class="cta">ابدأ التعلم الآن</button>
+      </div>
+    </article>
+  </div>
+</section>

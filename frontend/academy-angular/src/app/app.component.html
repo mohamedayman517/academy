@@ -1,0 +1,48 @@
+<header class="app-header">
+  <div class="container">
+    <div class="header-content">
+      <div class="logo-section">
+        <img src="assets/images/academy_logo-D0oHkb2u.png" alt="أكاديمية الإبداع" class="logo-img">
+      </div>
+      
+      <div class="search-section">
+        <div class="search-container">
+          <input type="text" placeholder="ابحث عن الدورات والبرامج..." class="search-input">
+          <button class="search-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <nav class="main-nav">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">الرئيسية</a>
+        <a routerLink="/courses" routerLinkActive="active">الدورات</a>
+        <a routerLink="/programs" routerLinkActive="active">البرامج</a>
+        <a routerLink="/projects" routerLinkActive="active">المشاريع</a>
+        <a routerLink="/careers" routerLinkActive="active">الوظائف</a>
+        <a routerLink="/branches" routerLinkActive="active">الفروع</a>
+        <a routerLink="/contact" routerLinkActive="active">اتصل بنا</a>
+      </nav>
+      
+      <div class="auth-section">
+        <ng-container *ngIf="(isAuthenticated$ | async); else guestLinks">
+          <span class="user-name" title="الحساب الحالي">
+            {{ (userName$ | async) || 'حسابي' }}
+          </span>
+          <button class="register-btn" (click)="logout()">تسجيل خروج</button>
+        </ng-container>
+        <ng-template #guestLinks>
+          <a routerLink="/login" class="login-link">دخول</a>
+          <a routerLink="/register" class="register-btn">سجل مجاناً</a>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="container">
+  <router-outlet></router-outlet>
+</main>
+<app-chat-widget></app-chat-widget>
+<app-footer></app-footer>

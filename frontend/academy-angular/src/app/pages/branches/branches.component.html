@@ -1,0 +1,32 @@
+<section class="branches" dir="rtl">
+  <div class="container">
+    <h1>فروعنا</h1>
+
+    <div *ngIf="loading" class="state">جاري التحميل...</div>
+    <div *ngIf="!loading && error" class="state error">{{ error }}</div>
+
+    <div *ngIf="!loading && !error && branches.length === 0" class="state">لا توجد فروع متاحة حالياً.</div>
+
+    <div class="grid" *ngIf="!loading && !error && branches.length">
+      <div class="card" *ngFor="let b of branches">
+        <div class="thumb" *ngIf="b.imageUrl"><img [src]="b.imageUrl" [alt]="b.name" /></div>
+        <h3>{{ b.name }}</h3>
+        <p class="muted" *ngIf="b.city || b.governorate">{{ b.city }} <span *ngIf="b.governorate">- {{ b.governorate }}</span></p>
+        <p>{{ b.address }}</p>
+        <p *ngIf="b.phone">📞 {{ b.phone }}</p>
+      </div>
+    </div>
+
+    <!-- Clase Master Section -->
+    <h2 *ngIf="!loading && !error && clases.length" style="margin-top: 24px;">قاعات / فصول الأكاديمية</h2>
+    <div class="grid" *ngIf="!loading && !error && clases.length">
+      <div class="card" *ngFor="let c of clases">
+        <h3>{{ c.title }}</h3>
+        <p class="muted" *ngIf="c.location">📍 {{ c.location }}</p>
+        <p *ngIf="c.address">{{ c.address }}</p>
+        <p *ngIf="c.ownerMobil">📞 {{ c.ownerMobil }}</p>
+        <p *ngIf="c.email">✉️ {{ c.email }}</p>
+      </div>
+    </div>
+  </div>
+</section>

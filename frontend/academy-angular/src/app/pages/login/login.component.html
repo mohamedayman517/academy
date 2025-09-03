@@ -1,0 +1,20 @@
+<section class="login" dir="rtl">
+  <div class="container">
+    <h1>تسجيل الدخول</h1>
+    <p class="intro">أدخل بريدك وكلمة المرور للحصول على صلاحية الدخول.</p>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+
+    <form (ngSubmit)="submit()" #f="ngForm" class="form">
+      <div class="row">
+        <label>البريد الإلكتروني</label>
+        <input name="email" type="email" [(ngModel)]="email" [disabled]="submitting" required />
+      </div>
+      <div class="row">
+        <label>كلمة المرور</label>
+        <input name="password" type="password" [(ngModel)]="password" [disabled]="submitting" required />
+      </div>
+      <button class="btn" [disabled]="submitting">{{ submitting ? 'جارٍ الدخول...' : 'دخول' }}</button>
+    </form>
+  </div>
+</section>

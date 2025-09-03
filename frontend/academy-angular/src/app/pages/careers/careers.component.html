@@ -1,0 +1,23 @@
+<section class="careers" dir="rtl">
+  <div class="container">
+    <h1>الوظائف</h1>
+    <p class="intro">انضم إلى فريق الأكاديمية وساهم في بناء مستقبل التعلم.</p>
+
+    <div *ngIf="loading" class="muted">جاري تحميل الوظائف...</div>
+    <div *ngIf="error" class="error">{{ error }}</div>
+
+    <div class="grid" *ngIf="!loading && !error">
+      <div class="card" *ngFor="let j of jobs">
+        <h3>{{ j.title }}</h3>
+        <p class="muted" *ngIf="j.branchId">الفرع: {{ j.branchId }}</p>
+        <p>{{ j.description }}</p>
+        <button class="btn" (click)="apply(j)">تقديم الآن</button>
+      </div>
+      <div class="card" *ngIf="jobs.length === 0">
+        <p class="muted">لا توجد وظائف متاحة حالياً.</p>
+      </div>
+    </div>
+
+    <div class="note">لا ترى الوظيفة المناسبة؟ تواصل معنا عبر صفحة اتصل بنا وأرسل سيرتك الذاتية.</div>
+  </div>
+  </section>

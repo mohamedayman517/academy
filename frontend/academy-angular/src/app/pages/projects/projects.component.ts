@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { environment } from '../../../environments/environment';
 
@@ -25,7 +26,7 @@ interface ProjectCard {
         <div class="body">
           <h3 class="card-title">{{ p.title }}</h3>
           <p class="card-desc">{{ p.description }}</p>
-          <button class="ghost">معاينة المشروع</button>
+          <button class="ghost" (click)="onPreview(p)">معاينة المشروع</button>
         </div>
       </article>
     </div>
@@ -36,7 +37,7 @@ interface ProjectCard {
         <h3>ابدأ رحلتك التعليمية اليوم</h3>
         <p>انضم إلى آلاف المتعلمين وارتقِ بمهاراتك مع برامج دراسية مجانية وشهادات معتمدة.</p>
       </div>
-      <button class="cta-primary">سجّل الآن</button>
+      <button class="cta-primary" (click)="goRegister()">سجّل الآن</button>
     </section>
   </section>
   `,
@@ -81,7 +82,7 @@ export class ProjectsComponent implements OnInit {
   error = false;
   projects: ProjectCard[] = [];
 
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, private router: Router) {}
 
   ngOnInit(): void {
     this.fetchProjects();
@@ -147,5 +148,15 @@ export class ProjectsComponent implements OnInit {
       error: () => { this.error = true; },
       complete: () => { this.loading = false; }
     });
+  }
+
+  onPreview(p: ProjectCard): void {
+    // TODO: When project has a detail/preview route or URL, navigate/open it.
+    // Temporary: navigate to register to encourage signup.
+    this.router.navigate(['/register']);
+  }
+
+  goRegister(): void {
+    this.router.navigate(['/register']);
   }
 }

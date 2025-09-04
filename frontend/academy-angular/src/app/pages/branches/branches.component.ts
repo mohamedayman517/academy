@@ -37,7 +37,7 @@ export class BranchesComponent implements OnInit {
         const arr = Array.isArray(data) ? data : (data?.items || data?.data || data?.result || []);
         let mapped = arr.map((b: any) => ({
           id: b.id || b.branchId || b.uid,
-          name: b.name || b.branchName || 'فرع بدون اسم',
+          name: (b.name || b.branchName || b.BranchNameL1 || b.branchNameL1 || b.title || b.Title || '').toString().trim() || 'فرع بدون اسم',
           address: b.address || b.location || '',
           phone: b.phone || b.mobile || '',
           city: b.city || b.cityName || '',
@@ -53,7 +53,7 @@ export class BranchesComponent implements OnInit {
               const allArr = Array.isArray(all) ? all : (all?.items || all?.data || all?.result || []);
               this.branches = allArr.map((b: any) => ({
                 id: b.id || b.branchId || b.uid,
-                name: b.name || b.branchName || 'فرع بدون اسم',
+                name: (b.name || b.branchName || b.BranchNameL1 || b.branchNameL1 || b.title || b.Title || '').toString().trim() || 'فرع بدون اسم',
                 address: b.address || b.location || '',
                 phone: b.phone || b.mobile || '',
                 city: b.city || b.cityName || '',
@@ -83,7 +83,7 @@ export class BranchesComponent implements OnInit {
               const allArr = Array.isArray(all) ? all : (all?.items || all?.data || all?.result || []);
               this.branches = allArr.map((b: any) => ({
                 id: b.id || b.branchId || b.uid,
-                name: b.name || b.branchName || 'فرع بدون اسم',
+                name: (b.name || b.branchName || b.BranchNameL1 || b.branchNameL1 || b.title || b.Title || '').toString().trim() || 'فرع بدون اسم',
                 address: b.address || b.location || '',
                 phone: b.phone || b.mobile || '',
                 city: b.city || b.cityName || '',

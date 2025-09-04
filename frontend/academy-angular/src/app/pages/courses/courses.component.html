@@ -2,8 +2,8 @@
   <!-- Toolbar: search + view toggle -->
   <div class="toolbar container">
     <div class="search-box">
-      <input type="text" [(ngModel)]="query" placeholder="ابحث عن الدورات والبرامج..." aria-label="بحث"/>
-      <button class="search-btn" type="button">بحث</button>
+      <input type="text" [(ngModel)]="query" (keydown.enter)="onSearch()" placeholder="ابحث عن الدورات والبرامج..." aria-label="بحث"/>
+      <button class="search-btn" type="button" (click)="onSearch()">بحث</button>
     </div>
     <div class="view-toggle" role="group" aria-label="تبديل العرض">
       <button [class.active]="view==='grid'" (click)="view='grid'" aria-label="شبكة">
@@ -59,7 +59,7 @@
             {{ c.rating }}
           </span>
         </div>
-        <button class="cta">ابدأ التعلم الآن</button>
+        <button class="cta" routerLink="/register">ابدأ التعلم الآن</button>
       </div>
     </article>
   </div>

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { environment } from '../../../environments/environment';
 
@@ -27,10 +28,24 @@ export class CoursesComponent implements OnInit {
     }
     return list;
   }
-  constructor(private api: ApiService) {}
+
+  constructor(private api: ApiService, private router: Router, private route: ActivatedRoute) { }
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      this.query = params.q || '';
+    });
     this.fetchCourses();
+  }
+
+  onSearch(): void {
+    const q = (this.query || '').trim();
+    // Update current route's query params so the URL is shareable and stateful
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: q || null }, // null removes the param when empty
+      queryParamsHandling: 'merge'
+    });
   }
 
   fetchCourses(): void {

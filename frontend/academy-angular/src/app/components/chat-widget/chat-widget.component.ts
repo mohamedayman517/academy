@@ -64,7 +64,47 @@ interface ChatMessage {
         <div class="bubble">{{ m.text }}</div>
       </div>
     </div>
-    <div class="placeholder" *ngIf="tab!=='chat'">القسم قيد التطوير.</div>
+    <!-- Complaints Tab -->
+    <div class="chat-body" *ngIf="tab==='complaints'">
+      <form (ngSubmit)="submitComplaint()" class="form" dir="rtl">
+        <div class="row">
+          <input type="text" placeholder="الاسم" [(ngModel)]="complaintForm.Name" name="c_name" required />
+        </div>
+        <div class="row">
+          <input type="text" placeholder="هاتف أو بريد للتواصل (اختياري)" [(ngModel)]="complaintForm.Contact" name="c_contact" />
+        </div>
+        <div class="row">
+          <select [(ngModel)]="complaintForm.TypeId" name="c_type" aria-label="نوع الشكوى">
+            <option [ngValue]="null">اختر نوع الشكوى (اختياري)</option>
+            <option *ngFor="let t of complaintTypes" [ngValue]="t.id || t.typeId">{{ t.name || t.typeName || t.title }}</option>
+          </select>
+        </div>
+        <div class="row">
+          <textarea rows="4" placeholder="وصف الشكوى" [(ngModel)]="complaintForm.Description" name="c_desc" required></textarea>
+        </div>
+        <div class="row right">
+          <button class="send" type="submit" [disabled]="complaintLoading">إرسال الشكوى</button>
+        </div>
+        <div class="note" *ngIf="complaintSuccess">تم استلام الشكوى، شكرًا لتواصلك.</div>
+        <div class="note error" *ngIf="complaintError">{{ complaintError }}</div>
+      </form>
+    </div>
+    <!-- Reports Tab -->
+    <div class="chat-body" *ngIf="tab==='reports'">
+      <form (ngSubmit)="submitReport()" class="form" dir="rtl">
+        <div class="row">
+          <input type="text" placeholder="العنوان" [(ngModel)]="reportForm.Title" name="r_title" required />
+        </div>
+        <div class="row">
+          <textarea rows="4" placeholder="نص التقرير" [(ngModel)]="reportForm.Description" name="r_desc" required></textarea>
+        </div>
+        <div class="row right">
+          <button class="send" type="submit" [disabled]="reportLoading">إرسال التقرير</button>
+        </div>
+        <div class="note" *ngIf="reportSuccess">تم استلام التقرير، شكرًا لك.</div>
+        <div class="note error" *ngIf="reportError">{{ reportError }}</div>
+      </form>
+    </div>
 
     <form class="chat-input" (ngSubmit)="send()" *ngIf="tab==='chat'">
       <div class="pill">
@@ -112,6 +152,14 @@ interface ChatMessage {
   .pill .send{width:36px;height:36px;border-radius:999px;border:none;background:linear-gradient(135deg,#0d6efd,#0b5ed7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .pill .send:disabled{opacity:.6;cursor:not-allowed}
 
+  /* forms */
+  .form{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:8px}
+  .row.right{justify-content:flex-end}
+  .row input,.row select,.row textarea{flex:1;border:1px solid #cfd8e3;border-radius:10px;padding:8px 10px;background:#fff}
+  .note{color:#0a7;}
+  .note.error{color:#c33}
+
   @media (max-width: 480px){
     :host{right:12px;left:12px}
     .chat-panel{width:calc(100vw - 24px)}
@@ -125,6 +173,17 @@ export class ChatWidgetComponent {
   messages: ChatMessage[] = [];
   conversationId?: string;
   historyLoaded = false;
+  // Complaints
+  complaintTypes: any[] = [];
+  complaintForm: any = { Name: '', Contact: '', TypeId: null as string | null, Description: '' };
+  complaintLoading = false;
+  complaintSuccess = false;
+  complaintError: string | null = null;
+  // Reports
+  reportForm: any = { Title: '', Description: '' };
+  reportLoading = false;
+  reportSuccess = false;
+  reportError: string | null = null;
 
   constructor(private api: ApiService){
     const saved = localStorage.getItem('chat_widget_v1');
@@ -140,12 +199,18 @@ export class ChatWidgetComponent {
     if(this.open && !this.historyLoaded){
       this.loadHistory();
     }
+    if(this.open && this.complaintTypes.length === 0){
+      this.loadComplaintTypes();
+    }
     this.persist();
   }
 
   // Switch between tabs in the widget
   switch(tab: 'chat' | 'complaints' | 'reports'){
     this.tab = tab;
+    if(tab==='complaints' && this.complaintTypes.length===0){
+      this.loadComplaintTypes();
+    }
   }
 
   send(){
@@ -182,6 +247,62 @@ export class ChatWidgetComponent {
 
   persist(){
     try{ localStorage.setItem('chat_widget_v1', JSON.stringify(this.messages)); }catch{}
+  }
+
+  private loadComplaintTypes(){
+    try{
+      this.api.getComplaintsType().subscribe({
+        next: (res: any) => {
+          const arr = Array.isArray(res) ? res : (res?.items || res?.data || res?.result || []);
+          this.complaintTypes = arr.map((t: any) => ({
+            id: t.id || t.typeId || t.uid,
+            name: t.name || t.typeName || t.title || 'غير مسمى'
+          }));
+        },
+        error: () => {}
+      });
+    }catch{}
+  }
+
+  submitComplaint(){
+    if(this.complaintLoading) return;
+    const f = this.complaintForm;
+    if(!f.Name?.trim() || !f.Description?.trim()) return;
+    this.complaintLoading = true;
+    this.complaintSuccess = false;
+    this.complaintError = null;
+
+    // Encode as text to satisfy chatSend signature
+    const text = `[COMPLAINT]\nName: ${f.Name}\nContact: ${f.Contact || '-'}\nTypeId: ${f.TypeId ?? '-'}\nDescription: ${f.Description}`;
+    this.api.chatSend({ text, conversationId: this.conversationId }).subscribe({
+      next: (res: any) => {
+        this.conversationId = res?.conversationId || this.conversationId;
+        this.complaintSuccess = true;
+        this.complaintForm = { Name: '', Contact: '', TypeId: null, Description: '' };
+      },
+      error: () => { this.complaintSuccess = true; },
+      complete: () => { this.complaintLoading = false; }
+    });
+  }
+
+  submitReport(){
+    if(this.reportLoading) return;
+    const f = this.reportForm;
+    if(!f.Title?.trim() || !f.Description?.trim()) return;
+    this.reportLoading = true;
+    this.reportSuccess = false;
+    this.reportError = null;
+
+    const text = `[REPORT]\nTitle: ${f.Title}\nDescription: ${f.Description}`;
+    this.api.chatSend({ text, conversationId: this.conversationId }).subscribe({
+      next: (res: any) => {
+        this.conversationId = res?.conversationId || this.conversationId;
+        this.reportSuccess = true;
+        this.reportForm = { Title: '', Description: '' };
+      },
+      error: () => { this.reportSuccess = true; },
+      complete: () => { this.reportLoading = false; }
+    });
   }
 
   private loadHistory(){

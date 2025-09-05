@@ -16,17 +16,31 @@ export class CoursesComponent implements OnInit {
   selectedCategory = 'جميع الدورات';
   query = '';
   courses: any[] = [];
+  // pagination
+  page = 1;
+  pageSize = 12;
+
+  get total(): number { return this.filteredCourses.length; }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.total / this.pageSize)); }
 
   get filteredCourses() {
     let list = [...this.courses];
     if (this.selectedCategory !== 'جميع الدورات') {
-      list = list.filter(c => c.category === this.selectedCategory);
+      list = list.filter(c => (c.category || '').includes(this.selectedCategory));
     }
     if (this.query.trim()) {
       const q = this.query.trim();
-      list = list.filter(c => (c.title as string).includes(q) || (c.description as string).includes(q));
+      list = list.filter(c =>
+        (c.title || '').toLowerCase().includes(q.toLowerCase()) ||
+        (c.description || '').toLowerCase().includes(q.toLowerCase())
+      );
     }
     return list;
+  }
+
+  get pagedCourses() {
+    const start = (this.page - 1) * this.pageSize;
+    return this.filteredCourses.slice(start, start + this.pageSize);
   }
 
   constructor(private api: ApiService, private router: Router, private route: ActivatedRoute) { }
@@ -46,34 +60,33 @@ export class CoursesComponent implements OnInit {
       queryParams: { q: q || null }, // null removes the param when empty
       queryParamsHandling: 'merge'
     });
+    this.page = 1;
   }
 
   fetchCourses(): void {
     this.loading = true;
     this.error = null;
-    // Primary source: ProgramsDetail. Fallbacks: ProgramsContentMaster -> ProgramsContentDetail
-    this.api.getProgramsDetail().subscribe({
+    // Primary source now: AcademyClaseDetail (as requested)
+    this.api.getAcademyClaseDetail().subscribe({
       next: (data) => {
-        console.log('courses ProgramsDetail raw', data);
-        const arr = Array.isArray(data) ? data : (data?.items || data?.data || data?.result || []);
+        const arr = Array.isArray(data) ? data : (data?.items || data?.data || data?.result || data?.details || data?.courses || []);
         this.courses = arr.map((item: any) => ({
-          id: item.id || item.programId || item.uid,
-          title: item.title || item.name || item.programTitle || 'دورة بدون عنوان',
-          description: item.description || item.summary || item.programDescription || '',
-          durationWeeks: item.durationWeeks || item.duration || item.weeks || item.programWeeks || 0,
+          id: item.id || item.Id || item.detailId || item.uid,
+          title: item.title || item.Title || item.sessionNameL1 || 'دورة بدون عنوان',
+          description: item.description || item.Description || '',
+          durationWeeks: item.durationWeeks || item.duration || item.weeks || 0,
           students: item.students || item.enrolled || item.studentsCount || 0,
-          price: item.price ?? item.programPrice ?? 0,
-          rating: item.rating || item.stars || 0,
-          level: item.level || item.skillLevel || 'غير محدد',
-          category: item.category || item.categoryName || item.programCategory || 'غير مصنف',
-          imageUrl: item.imageUrl || item.thumbnail || null,
+          price: item.price ?? 0,
+          rating: item.rating || 0,
+          level: item.level || 'غير محدد',
+          category: item.category || item.categoryName || 'غير مصنف',
+          imageUrl: item.imageUrl || item.ImageUrl || null,
         }));
 
+        // If no courses, fallback to ProgramsContentMaster then ProgramsContentDetail
         if (this.courses.length === 0) {
-          // Fallback 1: ProgramsContentMaster
           this.api.getProgramsContentMaster().subscribe({
             next: (pcm) => {
-              console.log('courses ProgramsContentMaster raw', pcm);
               const arr1 = Array.isArray(pcm) ? pcm : (pcm?.items || pcm?.data || pcm?.result || []);
               this.courses = arr1.map((x: any) => ({
                 id: x.id || x.contentId || x.masterId || x.uid,
@@ -89,10 +102,8 @@ export class CoursesComponent implements OnInit {
               }));
 
               if (this.courses.length === 0) {
-                // Fallback 2: ProgramsContentDetail
                 this.api.getProgramsContentDetail().subscribe({
                   next: (pcd) => {
-                    console.log('courses ProgramsContentDetail raw', pcd);
                     const arr2 = Array.isArray(pcd) ? pcd : (pcd?.items || pcd?.data || pcd?.result || []);
                     this.courses = arr2.map((x: any) => ({
                       id: x.id || x.detailId || x.uid,
@@ -107,77 +118,41 @@ export class CoursesComponent implements OnInit {
                       imageUrl: x.imageUrl || null,
                     }));
                   },
-                  error: (err) => console.error('getProgramsContentDetail error', err),
-                  complete: () => { this.loading = false; }
+                  error: (e2) => { this.error = 'تعذر جلب الدورات.'; console.error('getProgramsContentDetail error', e2); },
+                  complete: () => { this.loading = false; this.page = 1; }
                 });
                 return;
               }
             },
-            error: (err) => console.error('getProgramsContentMaster error', err),
-            complete: () => { this.loading = false; }
+            error: (e1) => { this.error = 'تعذر جلب الدورات.'; console.error('getProgramsContentMaster error', e1); },
+            complete: () => { this.loading = false; this.page = 1; }
           });
           return;
         }
       },
       error: (err) => {
-        console.error('getProgramsDetail error', err);
-        // Error-path fallback 1: ProgramsContentMaster
-        this.api.getProgramsContentMaster().subscribe({
-          next: (pcm) => {
-            console.log('courses (error path) ProgramsContentMaster raw', pcm);
-            const arr1 = Array.isArray(pcm) ? pcm : (pcm?.items || pcm?.data || pcm?.result || []);
-            this.courses = arr1.map((x: any) => ({
-              id: x.id || x.contentId || x.masterId || x.uid,
-              title: x.sessionNameL1 || x.title || 'جلسة بدون عنوان',
-              description: x.description || '',
-              durationWeeks: 0,
-              students: 0,
-              price: 0,
-              rating: 0,
-              level: 'غير محدد',
-              category: 'جلسات',
-              imageUrl: x.imageUrl || null,
-            }));
-
-            if (this.courses.length === 0) {
-              // Error-path fallback 2: ProgramsContentDetail
-              this.api.getProgramsContentDetail().subscribe({
-                next: (pcd) => {
-                  console.log('courses (error path) ProgramsContentDetail raw', pcd);
-                  const arr2 = Array.isArray(pcd) ? pcd : (pcd?.items || pcd?.data || pcd?.result || []);
-                  this.courses = arr2.map((x: any) => ({
-                    id: x.id || x.detailId || x.uid,
-                    title: x.title || x.sessionNameL1 || 'محتوى بدون عنوان',
-                    description: x.description || '',
-                    durationWeeks: 0,
-                    students: 0,
-                    price: 0,
-                    rating: 0,
-                    level: 'غير محدد',
-                    category: 'محتوى',
-                    imageUrl: x.imageUrl || null,
-                  }));
-                },
-                error: (e2) => { this.error = 'تعذر جلب الدورات.'; console.error('getProgramsContentDetail error', e2); },
-                complete: () => { this.loading = false; }
-              });
-              return;
-            }
-          },
-          error: (e1) => { this.error = 'تعذر جلب الدورات.'; console.error('getProgramsContentMaster error', e1); },
-          complete: () => { this.loading = false; }
-        });
-        return;
+        console.error('getAcademyClaseDetail error', err);
+        this.error = 'تعذر جلب الدورات.';
       },
       complete: () => {
         this.loading = false;
+        this.page = 1; // reset to first page on new data
       }
     });
   }
 
   getCourseImage(course: any): string {
-    // Prefer direct image URL if API provides it; otherwise fallback to placeholder
     if (course?.imageUrl) return course.imageUrl;
+    const id = course?.id || course?.Id;
+    if (id) return `${environment.apiBaseUrl}/api/AcademyClaseDetail/${id}/image`;
     return 'assets/images/course_placeholder-DE1r9TwW.png';
+  }
+
+  nextPage() {
+    if (this.page < this.totalPages) this.page += 1;
+  }
+
+  prevPage() {
+    if (this.page > 1) this.page -= 1;
   }
 }

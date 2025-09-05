@@ -32,7 +32,7 @@
 
   <!-- Cards Grid -->
   <div class="cards container" [class.list]="view==='list'" *ngIf="!loading && !error">
-    <article class="course-card" *ngFor="let c of filteredCourses">
+    <article class="course-card" *ngFor="let c of pagedCourses">
       <div class="badge" [attr.data-level]="c.level">{{ c.level }}</div>
       <div class="card-media">
         <img [src]="getCourseImage(c)" alt="{{ c.title }}" loading="lazy"/>
@@ -62,5 +62,12 @@
         <button class="cta" routerLink="/register">ابدأ التعلم الآن</button>
       </div>
     </article>
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="container" *ngIf="!loading && !error && total > pageSize" style="display:flex;gap:8px;justify-content:center;align-items:center;margin:16px 0;">
+    <button (click)="prevPage()" [disabled]="page<=1">السابق</button>
+    <span>صفحة {{ page }} من {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="page>=totalPages">التالي</button>
   </div>
 </section>

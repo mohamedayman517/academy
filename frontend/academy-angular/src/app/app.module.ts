@@ -21,6 +21,16 @@ import { CareersComponent } from './pages/careers/careers.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { LoginComponent } from './pages/login/login.component';
 import { ApiHealthComponent } from './pages/api-health/api-health.component';
+import { ComplaintsComponent } from './pages/complaints/complaints.component';
+import { ComplaintsWrapperComponent } from './pages/complaints-wrapper/complaints-wrapper.component';
+import { ContentUploadComponent } from './pages/content-upload/content-upload.component';
+import { ProgramDetailsViewComponent } from './pages/program-details-view/program-details-view.component';
+import { ProjectDetailsViewComponent } from './pages/project-details-view/project-details-view.component';
+import { VideoGalleryComponent } from './pages/video-gallery/video-gallery.component';
+import { VideoViewComponent } from './pages/video-view/video-view.component';
+import { HeroComponent } from './components/hero/hero.component';
+import { CoursesSectionComponent } from './components/courses-section/courses-section.component';
+import { StatsBarComponent } from './components/stats-bar/stats-bar.component';
 
 @NgModule({
   declarations: [
@@ -38,6 +48,16 @@ import { ApiHealthComponent } from './pages/api-health/api-health.component';
     ContactComponent,
     LoginComponent,
     ApiHealthComponent,
+    ComplaintsComponent,
+    ComplaintsWrapperComponent,
+    ContentUploadComponent,
+    ProgramDetailsViewComponent,
+    ProjectDetailsViewComponent,
+    VideoGalleryComponent,
+    VideoViewComponent,
+    HeroComponent,
+    CoursesSectionComponent,
+    StatsBarComponent,
   ],
   imports: [
     BrowserModule,
